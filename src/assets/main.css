@@ -1,0 +1,35 @@
+:root {
+  --ink: #5b3a1e;
+  --paper: #f7ebc8;
+  --paper-bright: #ffeec2;
+  --leaf: #b3c887;
+  --letter-ink: #3f2d12;
+  --green: #a9cb80;
+  --green-deep: #8fb567;
+  --orange: #e8834e;
+  --pink: #e56b8c;
+  --yellow: #f2c94c;
+  --berry: #c0426b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Comfortaa', 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
+  color: var(--paper);
+  background:
+    radial-gradient(90% 70% at 50% 18%, rgba(242, 201, 76, 0.1), transparent 60%),
+    radial-gradient(120% 120% at 50% 50%, #2e2a1c 0%, #191510 100%);
+}
