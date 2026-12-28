@@ -133,8 +133,7 @@ onBeforeUnmount(() => {
 
   &.is-open {
     cursor: default;
-  }
-}
+  }}
 
 .panel {
   position: absolute;
@@ -151,6 +150,7 @@ onBeforeUnmount(() => {
   border: 3px solid var(--ink);
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
   background: var(--green);
+  clip-path: inset(0 round 18px);
 
   .inner img {
     width: 100%;
@@ -183,6 +183,7 @@ onBeforeUnmount(() => {
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  clip-path: inset(0 round 18px);
 }
 
 .face.front {
@@ -197,6 +198,9 @@ onBeforeUnmount(() => {
 .inner {
   position: absolute;
   inset: 0;
+  border-radius: 15px;
+  overflow: hidden;
+  clip-path: inset(0 round 15px);
 }
 
 .photo .inner img {
