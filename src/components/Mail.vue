@@ -1,10 +1,9 @@
 <script setup>
 import { gsap } from 'gsap';
 import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
-import { SplitText } from 'gsap/SplitText';
 import { ref } from 'vue';
 
-gsap.registerPlugin(MorphSVGPlugin, SplitText);
+gsap.registerPlugin(MorphSVGPlugin);
 
 const emit = defineEmits(['open-postcard']);
 
@@ -13,14 +12,14 @@ const envBody = ref(null);
 const flap = ref(null);
 const seal = ref(null);
 const mail = ref(null);
-const letterText = ref(null);
 const btn = ref(null);
 
 const opening = ref(false);
 const started = ref(false);
+const introDone = ref(false);
 
 function open() {
-  if (opening.value) return;
+  if (opening.value || !introDone.value) return;
   opening.value = true;
 
   const parts = svgContainer.value?.querySelectorAll('.envelope-part');
@@ -36,14 +35,20 @@ function open() {
   tl.to(mail.value, { scale: 2.35, duration: 0.65, ease: 'power3.in' }).call(() => emit('open-postcard'));
 }
 
+function onContainerClick() {
+  if (!started.value) {
+    startIntro();
+    return;
+  }
+  if (introDone.value) open();
+}
+
 function startIntro() {
   if (started.value) return;
   started.value = true;
 
   gsap.context(() => {
-    const split = new SplitText(letterText.value, { type: 'words, chars' });
-
-    gsap.timeline()
+    gsap.timeline({ onComplete: () => { introDone.value = true; } })
       .to(flap.value, {
         morphSVG: { shape: '#flap-open', shapeIndex: 0 },
         duration: 1.4,
@@ -56,14 +61,14 @@ function startIntro() {
       })
       .to(seal.value, { opacity: 0, scale: 0.5, transformOrigin: 'center', duration: 0.4, ease: 'power2.in' }, 0.05)
       .to(mail.value, { y: -180, duration: 1, ease: 'power2.out' }, '-=0.4')
-      .from(split.words, { opacity: 0, y: 12, duration: 0.6, stagger: 0.06, ease: 'power2.out' })
-      .from(btn.value, { opacity: 0, duration: 0.5, ease: 'power2.out' });
+      .from('.letter-line', { opacity: 0, y: 24, duration: 0.7, stagger: 0.12, ease: 'power2.out' })
+      .from(btn.value, { opacity: 0, scale: 0.85, transformOrigin: 'center', duration: 0.5, ease: 'power2.out' });
   }, svgContainer.value);
 }
 </script>
 
 <template>
-  <div class="container" :class="{ clickable: !started }" @click="startIntro">
+  <div class="container" :class="{ clickable: !started }" @click="onContainerClick">
     <svg
       ref="svgContainer"
       id="envelope"
@@ -98,14 +103,13 @@ function startIntro() {
           stroke-width="12"
         />
 
-        <foreignObject id="mail-text" x="60" y="400" width="752" height="440">
-          <div xmlns="http://www.w3.org/1999/xhtml" class="letter-content">
-            <p ref="letterText" id="letterText">С Днём Рождения, Любимый!</p>
-            <button v-show="!opening" ref="btn" class="open-button" type="button" @click="open">
-              Открыть ♥
-            </button>
-          </div>
-        </foreignObject>
+        <text class="letter-line" x="436" y="532" text-anchor="middle">С Днём Рождения,</text>
+        <text class="letter-line" x="436" y="604" text-anchor="middle">Любимый!</text>
+
+        <g ref="btn" v-show="!opening" class="open-button" @click="open">
+          <rect x="276" y="636" width="320" height="100" rx="50" />
+          <text x="436" y="700" text-anchor="middle">Открыть ♥</text>
+        </g>
       </g>
 
       <path
@@ -189,8 +193,45 @@ function startIntro() {
   overflow: visible;
 }
 
+#envelope text {
+  font-family: 'Comfortaa', 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+}
+
 #mail {
   fill: var(--leaf);
+}
+
+.letter-line {
+  fill: var(--letter-ink);
+  font-size: 54px;
+  font-weight: 700;
+}
+
+.open-button {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.open-button:hover {
+  transform: scale(1.06);
+}
+
+.open-button rect {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.open-button:hover rect {
+  fill: var(--paper-bright);
+}
+
+.open-button text {
+  fill: var(--letter-ink);
+  font-size: 40px;
+  font-weight: 700;
 }
 
 .hint {
@@ -224,50 +265,5 @@ function startIntro() {
   50% {
     transform: translateY(-6px);
   }
-}
-
-.letter-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  width: 100%;
-  height: 100%;
-  padding: 30px 46px;
-}
-
-#letterText {
-  margin: 0;
-  max-width: 640px;
-  color: var(--letter-ink);
-  font-family: 'Comfortaa', 'Comic Sans MS', 'Trebuchet MS', sans-serif;
-  font-size: 54px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-}
-
-.open-button {
-  font-family: inherit;
-  font-size: 38px;
-  font-weight: 700;
-  color: var(--letter-ink);
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  padding: 16px 52px;
-  cursor: pointer;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.open-button:hover {
-  transform: scale(1.06) rotate(-2deg);
-  background: var(--paper-bright);
-}
-
-.open-button:active {
-  transform: scale(0.97);
 }
 </style>
